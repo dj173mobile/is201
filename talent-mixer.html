@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Elijah Eugenio — Interactive Talent Mixer</title>
+    <style>
+        :root {
+            --bg-console: #12151a;
+            --bg-panel: #1b2028;
+            --bg-strip: #222833;
+            --bg-card: #171b22;
+            --border-subtle: #2f3746;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-emerald: #22c55e;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background: radial-gradient(circle at top, #1e2530 0%, var(--bg-console) 65%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .app-shell {
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 24px 20px 48px;
+        }
+
+        /* Top Console Bar */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 20px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .brand-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+            display: inline-block;
+        }
+
+        .app-badge {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            color: var(--text-primary);
+            background: var(--bg-strip);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: border-color 0.18s, background 0.18s;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--accent-cyan);
+            background: #28303d;
+        }
+
+        /* Scene Recall Preset Bar */
+        .preset-bar {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .preset-label {
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+        }
+
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preset-btn {
+            cursor: pointer;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-strip);
+            color: var(--text-primary);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: all 0.16s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .preset-btn.active {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+        }
+
+        /* Main Two-Column Console Workspace */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .panel-hint {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        /* Channel Strips */
+        .channels-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            .channels-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .channel-strip {
+            background: var(--bg-strip);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: border-color 0.2s, opacity 0.2s;
+        }
+
+        .channel-strip.dimmed {
+            opacity: 0.52;
+        }
+
+        .channel-strip.soloed {
+            border-color: var(--accent-amber);
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.18);
+        }
+
+        .ch-num {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            background: #141820;
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+
+        .ch-name {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+            min-height: 2.3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .meter-and-fader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            height: 185px;
+            width: 100%;
+        }
+
+        .led-meter {
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 3px;
+            height: 170px;
+            width: 12px;
+            padding: 3px;
+            background: #0d1015;
+            border-radius: 4px;
+            border: 1px solid #262d3a;
+        }
+
+        .led-seg {
+            flex: 1;
+            border-radius: 2px;
+            background: #1f2633;
+            transition: background 0.12s, box-shadow 0.12s;
+        }
+
+        .led-seg.on-green {
+            background: var(--accent-emerald);
+            box-shadow: 0 0 5px rgba(34, 197, 94, 0.6);
+        }
+
+        .led-seg.on-amber {
+            background: var(--accent-amber);
+            box-shadow: 0 0 5px rgba(245, 158, 11, 0.65);
+        }
+
+        .led-seg.on-red {
+            background: var(--accent-red);
+            box-shadow: 0 0 6px rgba(239, 68, 68, 0.7);
+        }
+
+        .fader-wrap {
+            height: 170px;
+            width: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        input[type="range"].fader-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 165px;
+            height: 8px;
+            background: #0d1015;
+            border-radius: 999px;
+            border: 1px solid #2d3544;
+            transform: rotate(-90deg);
+            cursor: pointer;
+            outline: none;
+        }
+
+        input[type="range"].fader-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 16px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+            border: 1px solid #475569;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+            cursor: grab;
+        }
+
+        input[type="range"].fader-slider::-moz-range-thumb {
+            width: 24px;
+            height: 16px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+            border: 1px solid #475569;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+            cursor: grab;
+        }
+
+        @media (max-width: 640px) {
+            .channel-strip {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                padding: 12px 14px;
+            }
+            .ch-name {
+                min-height: auto;
+                text-align: left;
+                flex: 1;
+                justify-content: flex-start;
+            }
+            .meter-and-fader {
+                height: auto;
+                order: 4;
+                gap: 12px;
+            }
+            .led-meter {
+                flex-direction: row;
+                height: 12px;
+                width: 110px;
+            }
+            .fader-wrap {
+                height: 28px;
+                flex: 1;
+                width: auto;
+            }
+            input[type="range"].fader-slider {
+                transform: none;
+                width: 100%;
+            }
+        }
+
+        .ch-value {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .solo-btn {
+            cursor: pointer;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 4px 10px;
+            border-radius: 5px;
+            border: 1px solid #3c4658;
+            background: #171b22;
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+
+        .solo-btn.active {
+            background: var(--accent-amber);
+            color: #111827;
+            border-color: var(--accent-amber);
+        }
+
+        /* Readout Panel */
+        .match-hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .match-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .match-role-label {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-emerald);
+        }
+
+        .match-role-title {
+            margin: 2px 0 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .fit-score {
+            font-family: var(--font-mono);
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--accent-emerald);
+        }
+
+        .fit-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #0d1015;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0 12px;
+        }
+
+        .fit-bar-fill {
+            height: 100%;
+            width: 90%;
+            background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+            border-radius: 999px;
+            transition: width 0.25s ease;
+        }
+
+        .pitch-text {
+            margin: 0 0 12px;
+            font-size: 0.92rem;
+            color: #dbe3ee;
+        }
+
+        .copy-btn {
+            cursor: pointer;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(56, 189, 248, 0.24);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .dynamic-proof-btn {
+            text-decoration: none;
+            background: rgba(34, 197, 94, 0.16);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .dynamic-proof-btn:hover {
+            background: rgba(34, 197, 94, 0.26);
+            border-color: var(--accent-emerald);
+        }
+
+        .proof-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .proof-card:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Proof Cards */
+        .proof-heading {
+            margin: 0 0 10px;
+            font-size: 0.86rem;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .proof-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .proof-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 10px;
+            padding: 12px 14px;
+            transition: transform 0.15s, border-color 0.2s;
+        }
+
+        .proof-card.top-match {
+            border-left-color: var(--accent-emerald);
+        }
+
+        .proof-card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .proof-card-title {
+            font-weight: 700;
+            font-size: 0.94rem;
+        }
+
+        .proof-tag {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            background: #232a36;
+            padding: 2px 7px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .proof-card-body {
+            margin: 0;
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="top-bar">
+            <div class="brand-group">
+                <div class="badge-row">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span class="app-badge">Single-Page Web App &middot; HTML / CSS / JS</span>
+                </div>
+                <h1>Elijah Eugenio &mdash; Interactive Talent Mixer</h1>
+                <p class="subtitle">Dial in the skills your team needs most to mix a custom candidate brief from my real background.</p>
+            </div>
+            <nav class="nav-links" aria-label="Site navigation">
+                <a class="nav-btn" href="scratch.html">&larr; Scratch Page</a>
+                <a class="nav-btn" href="index.html">Portfolio Home</a>
+            </nav>
+        </header>
+
+        <section class="preset-bar" aria-label="Role presets">
+            <span class="preset-label">Scene Recall (Role Presets):</span>
+            <div class="preset-buttons" id="presetButtons">
+                <button type="button" class="preset-btn active" data-preset="balanced">Balanced All-Rounder</button>
+                <button type="button" class="preset-btn" data-preset="marketing">Marketing Strategist</button>
+                <button type="button" class="preset-btn" data-preset="recruiting">Sales Recruiter &amp; Coach</button>
+                <button type="button" class="preset-btn" data-preset="analytics">Data &amp; Ops Analyst</button>
+                <button type="button" class="preset-btn" data-preset="logistics">Logistics &amp; Event Lead</button>
+            </div>
+        </section>
+
+        <main class="workspace">
+            <!-- Left: Mixing Console Channels -->
+            <section class="panel" aria-label="Skill mixing console">
+                <div class="panel-header">
+                    <h2 class="panel-title">5-Channel Capability Desk</h2>
+                    <span class="panel-hint">Drag faders or click SOLO</span>
+                </div>
+                <div class="channels-grid" id="channelsGrid"></div>
+            </section>
+
+            <!-- Right: Dynamic Candidate Readout -->
+            <section class="panel" aria-label="Live candidate readout">
+                <div class="panel-header">
+                    <h2 class="panel-title">Live Candidate Mix Readout</h2>
+                    <span class="panel-hint" id="activeFocusLabel">All 5 channels active</span>
+                </div>
+
+                <div class="match-hero">
+                    <div class="match-top">
+                        <div>
+                            <div class="match-role-label">Best-Fit Role Profile</div>
+                            <h3 class="match-role-title" id="matchRoleTitle">Versatile Business &amp; Operations Lead</h3>
+                        </div>
+                        <div class="fit-score" id="fitScoreText">96%</div>
+                    </div>
+                    <div class="fit-bar-bg">
+                        <div class="fit-bar-fill" id="fitBarFill"></div>
+                    </div>
+                    <p class="pitch-text" id="pitchText"></p>
+                    <div class="hero-actions">
+                        <button type="button" class="copy-btn" id="copyBriefBtn">Copy Tailored Summary</button>
+                        <a class="dynamic-proof-btn" id="dynamicProofBtn" href="skills.html#tech-analytics">View Data &amp; Analytics Skills &rarr;</a>
+                    </div>
+                </div>
+
+                <h4 class="proof-heading">Top Verified Proof Points (Live Ranked)</h4>
+                <div class="proof-list" id="proofList"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const CHANNELS = [
+            {
+                id: "analytics",
+                num: "CH 01",
+                name: "Data & SQL/VBA",
+                shortName: "Data & Analytics",
+                defaultVal: 85,
+                proofUrl: "skills.html#tech-analytics",
+                proofLabel: "View SQL, VBA & Tableau Skills →",
+                pitchClause: "turns raw spreadsheets and SQL queries into clear business projections (BYU IS 3.95 GPA, Tableau, VBA, and Naga Mission Data Analyst)"
+            },
+            {
+                id: "marketing",
+                num: "CH 02",
+                name: "Marketing & Recruiting",
+                shortName: "Marketing & Sales",
+                defaultVal: 85,
+                proofUrl: "skills.html#business-ops",
+                proofLabel: "View Marketing & Sales Recruiting →",
+                pitchClause: "blends BYU Marketing strategy with hands-on sales training, coaching, and client outreach"
+            },
+            {
+                id: "logistics",
+                num: "CH 03",
+                name: "180-Person Logistics",
+                shortName: "Ops & Logistics",
+                defaultVal: 90,
+                proofUrl: "experience.html#naga-mission",
+                proofLabel: "View 180-Person Mission Logistics →",
+                pitchClause: "personally coordinated flight, travel, and transfer logistics for 180 missionaries alongside Executive Secretary and Mailroom operations"
+            },
+            {
+                id: "languages",
+                num: "CH 04",
+                name: "Languages & Teaching",
+                shortName: "Languages & Comms",
+                defaultVal: 80,
+                proofUrl: "skills.html#linguistics",
+                proofLabel: "View Tagalog C2 & ASL Skills →",
+                pitchClause: "bridges diverse teams with native English, C2 Tagalog certification, ASL proficiency, and two years of cross-cultural teaching"
+            },
+            {
+                id: "grit",
+                num: "CH 05",
+                name: "Grit & Team Building",
+                shortName: "Leadership & Grit",
+                defaultVal: 85,
+                proofUrl: "experience.html#ballroom-dance",
+                proofLabel: "View Ballroom & Entrepreneurial Grit →",
+                pitchClause: "brings proven ownership—running a DJ business since age 13, self-funding college via plumbing/landscaping/roofing, and competing 10+ years in national ballroom dance"
+            }
+        ];
+
+        const PRESETS = {
+            balanced:  { analytics: 85, marketing: 85, logistics: 90, languages: 80, grit: 85 },
+            marketing: { analytics: 75, marketing: 100, logistics: 55, languages: 85, grit: 80 },
+            recruiting:{ analytics: 55, marketing: 95, logistics: 65, languages: 95, grit: 90 },
+            analytics: { analytics: 100, marketing: 70, logistics: 90, languages: 50, grit: 65 },
+            logistics: { analytics: 75, marketing: 60, logistics: 100, languages: 75, grit: 95 }
+        };
+
+        const PROOFS = [
+            {
+                title: "180-Missionary Travel & Executive Office Leadership",
+                tag: "Philippines Naga Mission",
+                url: "experience.html#naga-mission",
+                detail: "Served final 5 months as Office Secretary, Executive Secretary to the Mission President, Mailroom Manager, Data Analyst, and Mission Technology Specialist—personally managing flights and transfers for all 180 missionaries.",
+                weights: { analytics: 0.85, marketing: 0.35, logistics: 1.0, languages: 0.7, grit: 0.75 }
+            },
+            {
+                title: "BYU Information Systems & Marketing (3.95 GPA)",
+                tag: "SQL · VBA · Tableau · HTML/CSS",
+                url: "skills.html#tech-analytics",
+                detail: "Applies relational databases (SQL), spreadsheet automation (VBA), web development (HTML/CSS/Bootstrap), and Tableau dashboards to business analytics and projections.",
+                weights: { analytics: 1.0, marketing: 0.85, logistics: 0.55, languages: 0.25, grit: 0.45 }
+            },
+            {
+                title: "Multilingual & Cross-Cultural Communication",
+                tag: "Tagalog C2 · ASL · English",
+                url: "skills.html#linguistics",
+                detail: "Certified C2 proficiency in Tagalog, Emerald Ridge High School Honor Cord in American Sign Language (ASL), and rapid language adaptability for sales training and conflict resolution.",
+                weights: { analytics: 0.2, marketing: 0.8, logistics: 0.5, languages: 1.0, grit: 0.55 }
+            },
+            {
+                title: "DJ & Live Event Production Founder (Age 13–Present)",
+                tag: "2018 – Present",
+                url: "experience.html#dj-business",
+                detail: "Founded and managed a mobile DJ business from age 13, handling client sales, pricing, live audiovisual equipment setup, and end-to-end event execution.",
+                weights: { analytics: 0.45, marketing: 0.85, logistics: 0.8, languages: 0.4, grit: 1.0 }
+            },
+            {
+                title: "10-Year National Ballroom Dance & Freshman Talent Award",
+                tag: "Utah · Boston · Vegas · Seattle",
+                url: "experience.html#ballroom-dance",
+                detail: "Competed nationally since 2013 across major US circuits and earned the Freshman Talent Award out of high school to support attending BYU—building high-trust teamwork and coachability.",
+                weights: { analytics: 0.25, marketing: 0.65, logistics: 0.55, languages: 0.6, grit: 0.95 }
+            },
+            {
+                title: "Self-Funded Trades — Plumbing, Landscaping & Roofing",
+                tag: "Field Operations",
+                url: "experience.html#skilled-trades",
+                detail: "Worked demanding hands-on trades to independently fund college tuition and living expenses, reinforcing jobsite accountability and grit.",
+                weights: { analytics: 0.2, marketing: 0.3, logistics: 0.7, languages: 0.25, grit: 0.95 }
+            }
+        ];
+
+        const state = {
+            values: { ...PRESETS.balanced },
+            soloId: null,
+            activePreset: "balanced"
+        };
+
+        const channelsGrid = document.getElementById("channelsGrid");
+        const presetButtons = document.getElementById("presetButtons");
+        const matchRoleTitle = document.getElementById("matchRoleTitle");
+        const fitScoreText = document.getElementById("fitScoreText");
+        const fitBarFill = document.getElementById("fitBarFill");
+        const pitchText = document.getElementById("pitchText");
+        const proofList = document.getElementById("proofList");
+        const activeFocusLabel = document.getElementById("activeFocusLabel");
+        const copyBriefBtn = document.getElementById("copyBriefBtn");
+        const dynamicProofBtn = document.getElementById("dynamicProofBtn");
+
+        function buildChannels() {
+            channelsGrid.innerHTML = "";
+            CHANNELS.forEach((ch) => {
+                const strip = document.createElement("div");
+                strip.className = "channel-strip";
+                strip.dataset.channelId = ch.id;
+
+                let ledsHtml = "";
+                for (let i = 0; i < 12; i++) {
+                    ledsHtml += `<span class="led-seg" data-led="${i}"></span>`;
+                }
+
+                strip.innerHTML = `
+                    <span class="ch-num">${ch.num}</span>
+                    <div class="ch-name">${ch.name}</div>
+                    <div class="meter-and-fader">
+                        <div class="led-meter" aria-hidden="true">${ledsHtml}</div>
+                        <div class="fader-wrap">
+                            <input
+                                type="range"
+                                class="fader-slider"
+                                min="0"
+                                max="100"
+                                value="${state.values[ch.id]}"
+                                aria-label="${ch.name} priority"
+                                data-slider="${ch.id}"
+                            />
+                        </div>
+                    </div>
+                    <div class="ch-value" data-val="${ch.id}">${state.values[ch.id]}%</div>
+                    <button type="button" class="solo-btn" data-solo="${ch.id}">SOLO</button>
+                `;
+                channelsGrid.appendChild(strip);
+            });
+        }
+
+        function getEffectiveWeights() {
+            const effective = {};
+            CHANNELS.forEach((ch) => {
+                if (state.soloId) {
+                    effective[ch.id] = ch.id === state.soloId ? 100 : 15;
+                } else {
+                    effective[ch.id] = state.values[ch.id];
+                }
+            });
+            return effective;
+        }
+
+        function determineRoleProfile(weights) {
+            const sorted = [...CHANNELS].sort((a, b) => weights[b.id] - weights[a.id]);
+            const top = sorted[0].id;
+            const second = sorted[1].id;
+
+            if (state.soloId) {
+                const soloCh = CHANNELS.find((c) => c.id === state.soloId);
+                return `Focused Specialist: ${soloCh.shortName}`;
+            }
+
+            const spread = weights[top] - weights[sorted[4].id];
+            if (spread <= 15) return "Versatile IS, Marketing & Operations Lead";
+            if (top === "analytics" && second === "logistics") return "Operations & Business Data Analyst";
+            if (top === "analytics") return "Business Analytics & Projections Specialist";
+            if (top === "marketing" && second === "languages") return "Sales Recruiting & Bilingual Outreach Lead";
+            if (top === "marketing") return "Marketing Strategist & Sales Coach";
+            if (top === "logistics") return "Logistics, Travel & Operations Coordinator";
+            if (top === "languages") return "Cross-Cultural Communications & Training Lead";
+            return "Entrepreneurial Team & Event Leader";
+        }
+
+        function updateUI() {
+            const effective = getEffectiveWeights();
+
+            // Update strips, sliders, LEDs, and solo states
+            CHANNELS.forEach((ch) => {
+                const strip = channelsGrid.querySelector(`[data-channel-id="${ch.id}"]`);
+                const slider = strip.querySelector(`[data-slider="${ch.id}"]`);
+                const valEl = strip.querySelector(`[data-val="${ch.id}"]`);
+                const soloBtn = strip.querySelector(`[data-solo="${ch.id}"]`);
+                const leds = strip.querySelectorAll(".led-seg");
+
+                slider.value = state.values[ch.id];
+                const displayVal = effective[ch.id];
+                valEl.textContent = `${state.values[ch.id]}%`;
+
+                strip.classList.toggle("soloed", state.soloId === ch.id);
+                strip.classList.toggle("dimmed", Boolean(state.soloId) && state.soloId !== ch.id);
+                soloBtn.classList.toggle("active", state.soloId === ch.id);
+
+                const litCount = Math.round((displayVal / 100) * 12);
+                leds.forEach((led, idx) => {
+                    led.className = "led-seg";
+                    if (idx < litCount) {
+                        if (idx >= 10) led.classList.add("on-red");
+                        else if (idx >= 7) led.classList.add("on-amber");
+                        else led.classList.add("on-green");
+                    }
+                });
+            });
+
+            // Focus label & preset highlight
+            if (state.soloId) {
+                const soloCh = CHANNELS.find((c) => c.id === state.soloId);
+                activeFocusLabel.textContent = `SOLO: ${soloCh.shortName}`;
+            } else {
+                activeFocusLabel.textContent = "All 5 channels active";
+            }
+
+            presetButtons.querySelectorAll(".preset-btn").forEach((btn) => {
+                btn.classList.toggle("active", btn.dataset.preset === state.activePreset && !state.soloId);
+            });
+
+            // Compute role title, fit score, and dynamic pitch
+            const sortedChannels = [...CHANNELS].sort((a, b) => effective[b.id] - effective[a.id]);
+            const topTwo = sortedChannels.slice(0, 2);
+
+            matchRoleTitle.textContent = determineRoleProfile(effective);
+
+            const totalRequested = Object.values(effective).reduce((a, b) => a + b, 0);
+            const avgIntensity = totalRequested / CHANNELS.length;
+            const fitScore = totalRequested === 0 ? 82 : Math.min(99, Math.round(88 + (avgIntensity / 100) * 11));
+
+            fitScoreText.textContent = `${fitScore}% Match`;
+            fitBarFill.style.width = `${fitScore}%`;
+
+            if (totalRequested === 0) {
+                pitchText.textContent = "Raise any fader above 0% (or choose a Role Preset above) to mix a customized summary of Elijah's verified experience.";
+                dynamicProofBtn.href = "skills.html";
+                dynamicProofBtn.textContent = "Explore All Skills →";
+            } else if (state.soloId) {
+                const focused = sortedChannels[0];
+                pitchText.textContent = `For a role prioritizing ${focused.shortName}, Elijah ${focused.pitchClause}.`;
+                dynamicProofBtn.href = focused.proofUrl;
+                dynamicProofBtn.textContent = focused.proofLabel;
+            } else {
+                pitchText.textContent = `For this role mix, Elijah stands out because he ${topTwo[0].pitchClause}, and also ${topTwo[1].pitchClause}.`;
+                dynamicProofBtn.href = topTwo[0].proofUrl;
+                dynamicProofBtn.textContent = topTwo[0].proofLabel;
+            }
+
+            // Rank proof cards by weighted dot product
+            const rankedProofs = PROOFS.map((proof) => {
+                let score = 0;
+                CHANNELS.forEach((ch) => {
+                    score += (effective[ch.id] / 100) * proof.weights[ch.id];
+                });
+                return { ...proof, score };
+            }).sort((a, b) => b.score - a.score);
+
+            proofList.innerHTML = "";
+            rankedProofs.slice(0, 4).forEach((item, index) => {
+                const linkWrap = document.createElement("a");
+                linkWrap.className = "proof-card-link";
+                linkWrap.href = item.url;
+                linkWrap.innerHTML = `
+                    <article class="proof-card ${index < 2 ? "top-match" : ""}">
+                        <div class="proof-card-head">
+                            <span class="proof-card-title">${item.title}</span>
+                            <span class="proof-tag">${item.tag} ↗</span>
+                        </div>
+                        <p class="proof-card-body">${item.detail}</p>
+                    </article>
+                `;
+                proofList.appendChild(linkWrap);
+            });
+        }
+
+        // Event Listeners
+        channelsGrid.addEventListener("input", (e) => {
+            const sliderId = e.target.dataset.slider;
+            if (!sliderId) return;
+            state.values[sliderId] = Number(e.target.value);
+            state.activePreset = null;
+            state.soloId = null;
+            updateUI();
+        });
+
+        channelsGrid.addEventListener("click", (e) => {
+            const soloId = e.target.dataset.solo;
+            if (!soloId) return;
+            state.soloId = state.soloId === soloId ? null : soloId;
+            updateUI();
+        });
+
+        presetButtons.addEventListener("click", (e) => {
+            const presetName = e.target.dataset.preset;
+            if (!presetName || !PRESETS[presetName]) return;
+            state.values = { ...PRESETS[presetName] };
+            state.activePreset = presetName;
+            state.soloId = null;
+            updateUI();
+        });
+
+        copyBriefBtn.addEventListener("click", async () => {
+            const summary = `${matchRoleTitle.textContent} (${fitScoreText.textContent})\n${pitchText.textContent}`;
+            try {
+                await navigator.clipboard.writeText(summary);
+                copyBriefBtn.textContent = "Copied Summary!";
+            } catch {
+                copyBriefBtn.textContent = "Ready to Paste!";
+            }
+            setTimeout(() => {
+                copyBriefBtn.textContent = "Copy Tailored Summary";
+            }, 1800);
+        });
+
+        const initialPreset = new URLSearchParams(window.location.search).get("preset");
+        if (initialPreset && PRESETS[initialPreset]) {
+            state.values = { ...PRESETS[initialPreset] };
+            state.activePreset = initialPreset;
+        }
+
+        buildChannels();
+        updateUI();
+    </script>
+</body>
+</html>

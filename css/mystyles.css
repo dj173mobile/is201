@@ -1,0 +1,299 @@
+/* Custom Stylesheet for Elijah Eugenio's From-Scratch Page (No Bootstrap) */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #eef2f6;
+    background-image: linear-gradient(180deg, #e2e8f0 0%, #f8fafc 45%, #eef2f6 100%);
+    color: #1e293b;
+    font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+}
+
+h1, h2, h3 {
+    font-family: "Lora", Georgia, "Times New Roman", serif;
+    color: #0f172a;
+    margin-top: 0;
+}
+
+a {
+    color: #007791;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+a:hover {
+    color: #005466;
+    text-decoration: underline;
+}
+
+/* Positioning & Layout Div 1: Sticky Top Navigation Bar */
+.nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: #0f172a;
+    color: #f8fafc;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-bottom: 3px solid #0085a1;
+}
+
+.nav-brand {
+    font-family: "Lora", Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+}
+
+.nav-links a {
+    color: #cbd5e1;
+    font-size: 0.92rem;
+}
+
+.nav-links a:hover {
+    color: #ffffff;
+}
+
+.nav-links a.app-highlight {
+    background-color: #0085a1;
+    color: #ffffff;
+    padding: 7px 14px;
+    border-radius: 6px;
+}
+
+.nav-links a.app-highlight:hover {
+    background-color: #006b82;
+    text-decoration: none;
+}
+
+/* Main Page Container */
+.page-wrapper {
+    max-width: 1080px;
+    margin: 32px auto 48px;
+    padding: 0 20px;
+}
+
+/* Positioning & Layout Div 2: Hero Feature Box */
+.hero-box {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 6px solid #0085a1;
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+.hero-text {
+    flex: 1 1 380px;
+}
+
+.hero-kicker {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #007791;
+    margin-bottom: 6px;
+}
+
+.hero-text h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.hero-text p {
+    color: #475569;
+    margin: 0 0 16px;
+}
+
+.anchor-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.anchor-pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background-color: #e0f2fe;
+    color: #0369a1;
+    font-size: 0.85rem;
+}
+
+.anchor-pill:hover {
+    background-color: #bae6fd;
+    text-decoration: none;
+}
+
+.hero-media {
+    flex: 1 1 300px;
+    text-align: center;
+}
+
+.hero-media img {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+}
+
+.media-caption {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    font-style: italic;
+    color: #64748b;
+}
+
+/* Positioning & Layout Div 3: Two-Column Content Grid */
+.content-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.card-box {
+    flex: 1 1 420px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.card-box h2 {
+    font-size: 1.4rem;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+}
+
+.card-box ol {
+    padding-left: 20px;
+    color: #1e293b;
+}
+
+.card-box ol > li {
+    margin-bottom: 12px;
+    font-weight: 700;
+}
+
+.card-box ul {
+    margin-top: 6px;
+    padding-left: 20px;
+    font-weight: 400;
+    color: #475569;
+}
+
+.video-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 8px;
+    display: block;
+}
+
+/* Positioning & Layout Div 4: Tableau & App Showcase Box */
+.viz-box {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.viz-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.viz-header h2 {
+    margin-bottom: 0;
+}
+
+.tableau-embed {
+    width: 100%;
+    height: 800px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    display: block;
+}
+
+/* Positioning & Layout Div 5: App Banner & Footer */
+.app-callout {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 24px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.app-callout h2 {
+    color: #ffffff;
+    margin-bottom: 6px;
+}
+
+.app-callout p {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+.cta-button {
+    background-color: #0085a1;
+    color: #ffffff;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.cta-button:hover {
+    background-color: #006b82;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.page-footer {
+    text-align: center;
+    padding: 16px 0 8px;
+    color: #64748b;
+    font-size: 0.9rem;
+}
